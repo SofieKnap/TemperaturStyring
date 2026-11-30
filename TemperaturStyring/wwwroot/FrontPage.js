@@ -93,3 +93,41 @@
         });
 
 loadThermometer();
+
+
+// Chart initialization
+const chartCanvas = document.getElementById("myChart");
+
+if (!chartCanvas) {
+    console.error("Canvas element #myChart was not found.");
+} else if (typeof Chart === "undefined") {
+    console.error("Chart.js did not load.");
+} else {
+    new Chart(chartCanvas, {
+        type: "line",
+        data: {
+            labels: ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag"],
+            datasets: [
+                {
+                    label: "Indendørs temperatur",
+                    data: [20, 21, 22, 21.5, 23],
+                    borderColor: "red",
+                    backgroundColor: "rgba(255, 0, 0, 0.1)",
+                    tension: 0.3
+                },
+                {
+                    label: "Udendørs temperatur",
+                    data: [10, 11, 9, 12, 13],
+                    borderColor: "blue",
+                    backgroundColor: "rgba(0, 0, 255, 0.1)",
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
