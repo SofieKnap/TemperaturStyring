@@ -6,12 +6,13 @@
         public double CurrentTemp { get; set; }
         public double MinTemp { get; set; }
         public double MaxTemp { get; set; }
+        public bool? ReportedWindowOpen { get; set; }
 
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-        public bool HeaterOn => CurrentTemp < MinTemp;
+        public bool HeaterOn => Heater.ShouldBeOn(CurrentTemp, MinTemp, WindowOpen);
 
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
-        public bool WindowOpen => CurrentTemp > MaxTemp;
+        public bool WindowOpen => ReportedWindowOpen ?? (CurrentTemp > MaxTemp);
 
         public const double MinAllowedTemp = 10.0;
         public const double MaxAllowedTemp = 30.0;

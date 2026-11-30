@@ -201,6 +201,55 @@ public class ThermometerControllerTests
     }
 
     [Fact]
+    public async Task UpdateWindowStatus_SwitchesHeatOffInColdRoomAndKeepsItOffAfterReadingAgain()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new ThermometerController(context);
+        var thermometer = await context.Thermometers.FindAsync(1);
+        Assert.NotNull(thermometer);
+        thermometer.UpdateTempLimits(22, 24);
+        await context.SaveChangesAsync();
+        Assert.True(thermometer.HeaterOn);
+
+        // Act
+        var result = await controller.UpdateWindowStatus(1, new WindowStatusRequest(true));
+        context.ChangeTracker.Clear();
+        var reloaded = await controller.Get(1);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result.Result);
+        var okResult = Assert.IsType<OkObjectResult>(reloaded.Result);
+        var updated = Assert.IsType<Thermometer>(okResult.Value);
+        Assert.True(updated.WindowOpen);
+        Assert.False(updated.HeaterOn);
+        Assert.Equal(22, updated.MinTemp);
+        Assert.Equal(24, updated.MaxTemp);
+    }
+
+    [Fact]
+    public async Task UpdateWindowStatus_SwitchesHeatBackOnWhenWindowClosesInColdRoom()
+    {
+        // Arrange
+        using var context = CreateContext();
+        var controller = new ThermometerController(context);
+        var thermometer = await context.Thermometers.FindAsync(1);
+        Assert.NotNull(thermometer);
+        thermometer.UpdateTempLimits(22, 24);
+        thermometer.ReportedWindowOpen = true;
+        await context.SaveChangesAsync();
+
+        // Act
+        var result = await controller.UpdateWindowStatus(1, new WindowStatusRequest(false));
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result.Result);
+        var updated = Assert.IsType<Thermometer>(okResult.Value);
+        Assert.False(updated.WindowOpen);
+        Assert.True(updated.HeaterOn);
+    }
+
+    [Fact]
     public async Task Delete_WithUnknownId_ReturnsNotFound()
     {
         using var context = CreateContext();
