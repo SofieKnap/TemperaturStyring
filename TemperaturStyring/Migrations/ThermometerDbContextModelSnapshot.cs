@@ -220,6 +220,25 @@ namespace TemperaturStyring.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("TemperaturStyring.Models.Heater", b =>
+                {
+                    b.Property<int>("HeaterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HeaterId"));
+
+                    b.Property<double>("CurrentTemp")
+                        .HasColumnType("float");
+
+                    b.Property<bool>("HeaterStatus")
+                        .HasColumnType("bit");
+
+                    b.HasKey("HeaterId");
+
+                    b.ToTable("Heaters");
+                });
+
             modelBuilder.Entity("TemperaturStyring.Models.Thermometer", b =>
                 {
                     b.Property<int>("ThermometerId")
@@ -240,6 +259,28 @@ namespace TemperaturStyring.Migrations
                     b.HasKey("ThermometerId");
 
                     b.ToTable("Thermometers");
+                });
+
+            modelBuilder.Entity("TemperaturStyring.Models.Window", b =>
+                {
+                    b.Property<int>("WindowId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("WindowId"));
+
+                    b.Property<bool>("IsItRaining")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("OutsideTemp")
+                        .HasColumnType("float");
+
+                    b.Property<bool>("WindowStatus")
+                        .HasColumnType("bit");
+
+                    b.HasKey("WindowId");
+
+                    b.ToTable("Windows");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
