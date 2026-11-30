@@ -67,3 +67,98 @@ input {
     padding: 1rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
 }
+
+.us04-heating-panel {
+    margin-bottom: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #263b58;
+    border-radius: 14px;
+    background: linear-gradient(155deg, #223d5e, #152840 65%);
+    color: #fff;
+}
+
+.us04-heating-panel h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.us04-heating-panel .heating-readings,
+.us04-heating-panel .heating-status {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.us04-heating-panel .heating-readings > div {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #49617c;
+    border-radius: 8px;
+    background: #172c45;
+}
+
+.us04-heating-panel dt {
+    color: #d4e1ef;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.us04-heating-panel dd {
+    margin: 0.25rem 0 0;
+}
+
+.us04-heating-panel .heating-readings dd {
+    font-size: clamp(1.15rem, 5.5vw, 2rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.us04-heating-panel .heating-status dd {
+    display: inline-block;
+    padding: 0.24rem 0.65rem;
+    border-radius: 1em;
+    background: #324d69;
+    color: #f2f7ff;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.us04-heating-panel .heating-status .heating-state-active {
+    background: #ffe4b0;
+    color: #553600;
+}
+
+.us04-heating-panel .heating-explanation {
+    margin: 0 0 0.85rem;
+    color: #e3edf7;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.us04-heating-panel .window-button {
+    min-height: 44px;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #9bb0c8;
+    border-radius: 8px;
+    color: #fff;
+    background: transparent;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.us04-heating-panel .window-button:not(:disabled):hover {
+    background: #324d69;
+}
+
+.us04-heating-panel .window-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+.us04-heating-panel .window-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
