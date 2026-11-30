@@ -7,6 +7,7 @@ namespace TemperaturStyring.Models
         public double CurrentTemp { get; set; }
         public bool HeaterStatus { get; private set; }
         public int HeaterId { get; set; }
+        public int? RoomId { get; set; }
 
         public double GetTemp()
         {

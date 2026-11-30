@@ -31,6 +31,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
 builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
+builder.Services.AddScoped<RoomRepositoryDatabaseEF>();
 
 var app = builder.Build();
 
