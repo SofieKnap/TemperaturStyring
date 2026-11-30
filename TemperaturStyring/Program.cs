@@ -29,6 +29,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 
+builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
+builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
