@@ -149,6 +149,30 @@ public class ThermometerController : ControllerBase
 
 
 
+    [Authorize]
+    [HttpPut("{id:int}/window-status")]
+    public async Task<ActionResult<Thermometer>> UpdateWindowStatus(
+        int id,
+        WindowStatusRequest request)
+    {
+        if (request.IsOpen is not bool isOpen)
+        {
+            return BadRequest("Angiv, om vinduet er åbent eller lukket.");
+        }
+
+        var thermometer = await context.Thermometers.FindAsync(id);
+
+        if (thermometer is null)
+        {
+            return NotFound();
+        }
+
+        thermometer.ReportedWindowOpen = isOpen;
+        await context.SaveChangesAsync();
+
+        return Ok(thermometer);
+    }
+
     // DELETE: api/Thermometer/1
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -172,3 +196,5 @@ public class ThermometerController : ControllerBase
 }
 
 public record TemperatureLimitsRequest(double? MinTemp, double? MaxTemp);
+
+public record WindowStatusRequest(bool? IsOpen);

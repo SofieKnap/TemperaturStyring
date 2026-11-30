@@ -24,6 +24,15 @@ namespace TemperaturStyring.Models
             HeaterStatus = false;
         }
 
+        public void Regulate(double desiredTemperature, bool windowIsOpen)
+        {
+            HeaterStatus = ShouldBeOn(CurrentTemp, desiredTemperature, windowIsOpen);
+        }
 
+        public static bool ShouldBeOn(
+            double currentTemperature, double desiredTemperature, bool windowIsOpen)
+        {
+            return currentTemperature < desiredTemperature && !windowIsOpen;
+        }
     }
 }

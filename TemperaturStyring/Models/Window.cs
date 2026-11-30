@@ -19,7 +19,6 @@
         public void CloseWindow()
         {
             WindowStatus = false;
-            HeaterStatus?.TurnOnHeater();
         }
     }
 }

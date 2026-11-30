@@ -237,6 +237,9 @@ namespace TemperaturStyring.Migrations
                     b.Property<double>("MinTemp")
                         .HasColumnType("float");
 
+                    b.Property<bool?>("ReportedWindowOpen")
+                        .HasColumnType("bit");
+
                     b.HasKey("ThermometerId");
 
                     b.ToTable("Thermometers");
