@@ -5,11 +5,12 @@
 body {
     min-height: 100vh;
     margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 2rem 1rem;
     background: #f2f4f7;
     font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
 }
 
 .card {
@@ -56,4 +57,13 @@ input {
 #loginMessage {
     color: #b00020;
     text-align: center;
+}
+
+.chart-container {
+    width: min(90%, 700px);
+    height: 400px;
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
 }
