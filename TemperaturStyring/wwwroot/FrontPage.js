@@ -117,6 +117,48 @@ function setSaving(isSaving) {
     simulateWindow.disabled = isSaving;
 }
 
+async function loadHeaterStatus() {
+    try {
+        const response = await fetch("/api/heater");
+
+        if (!response.ok) {
+            document.getElementById("heaterStatus").textContent =
+                "Status kunne ikke hentes";
+            return;
+        }
+
+        const heater = await response.json();
+
+        document.getElementById("heaterStatus").textContent =
+            heater.heaterStatus ? "Tændt" : "Slukket";
+
+    } catch {
+        document.getElementById("heaterStatus").textContent =
+            "Status kunne ikke hentes";
+    }
+}
+
+async function loadWindowStatus() {
+    try {
+        const response = await fetch("/api/window");
+
+        if (!response.ok) {
+            document.getElementById("windowStatus").textContent =
+                "Status kunne ikke hentes";
+            return;
+        }
+
+        const window = await response.json();
+
+        document.getElementById("windowStatus").textContent =
+            window.windowStatus ? "Åbent" : "Lukket";
+
+    } catch {
+        document.getElementById("windowStatus").textContent =
+            "Status kunne ikke hentes";
+    }
+} 
+
 async function loadThermometer() {
     try {
         const response = await fetch("/api/Thermometer");
@@ -216,3 +258,8 @@ simulateWindow.addEventListener("click", async () => {
 });
 
 loadThermometer();
+loadHeaterStatus();
+loadWindowStatus();
+
+setInterval(loadHeaterStatus, 5000);
+setInterval(loadWindowStatus, 5000);

@@ -162,3 +162,78 @@ input {
     cursor: wait;
     opacity: 0.7;
 }
+
+/* US05 - Device status */
+#deviceStatus {
+    margin-bottom: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #263b58;
+    border-radius: 14px;
+    background: linear-gradient(155deg, #223d5e, #152840 65%);
+    color: #fff;
+}
+
+    #deviceStatus h2 {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+    }
+
+.device-status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.device-status-item {
+    padding: 0.75rem;
+    border: 1px solid #49617c;
+    border-radius: 8px;
+    background: #172c45;
+}
+
+.device-status-label {
+    color: #d4e1ef;
+    font-size: 0.8rem;
+}
+
+.device-status-value {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.device-status-footer {
+    margin: 1rem 0 0;
+    color: #d4e1ef;
+    font-size: 0.75rem;
+}
+/* Dashboard layout */
+body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    justify-content: center;
+    align-items: start;
+    gap: 2rem;
+}
+
+.card {
+    width: 100%;
+}
+
+#deviceStatus {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.chart-container {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+/* Layout for smaller screens */
+@media (max-width: 768px) {
+    body {
+        grid-template-columns: minmax(0, 400px);
+    }
+} 
