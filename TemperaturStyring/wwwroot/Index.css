@@ -209,7 +209,7 @@ input {
     font-size: 0.75rem;
 }
 /* Dashboard layout */
-body {
+.dashboard-page {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
     justify-content: center;
@@ -217,9 +217,9 @@ body {
     gap: 2rem;
 }
 
-.card {
-    width: 100%;
-}
+    .dashboard-page .card {
+        width: 100%;
+    }
 
 #deviceStatus {
     width: 100%;
@@ -231,6 +231,19 @@ body {
     width: 100%;
 }
 
+/* Login layout */
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Layout for smaller screens */
+@media (max-width: 768px) {
+    .dashboard-page {
+        grid-template-columns: minmax(0, 400px);
+    }
+}
 /* Layout for smaller screens */
 @media (max-width: 768px) {
     body {

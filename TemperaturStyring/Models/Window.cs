@@ -3,6 +3,7 @@
     public class Window
     {
         public int WindowId { get; set; }
+        public int? RoomId { get; set; }
         public bool WindowStatus { get; private set; }
         public bool IsItRaining { get; set; }
         //public Co2 Co2 { get; set; }
