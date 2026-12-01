@@ -9,7 +9,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ThermometerDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("ThermometerDb")));
+        builder.Configuration.GetConnectionString("lbstokholm_dk_db_skole")));
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>

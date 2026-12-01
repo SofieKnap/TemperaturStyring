@@ -14,4 +14,5 @@ public class ThermometerDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Thermometer> Thermometers => Set<Thermometer>();
     public DbSet<Heater> Heaters => Set<Heater>();
     public DbSet<Window> Windows => Set<Window>();
+    public DbSet<TemperatureReading> TemperatureReadings => Set<TemperatureReading>();
 }
