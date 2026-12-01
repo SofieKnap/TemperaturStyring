@@ -97,32 +97,20 @@ loadThermometer();
 
 // Chart initialization
 const chartCanvas = document.getElementById("myChart");
+let temperatureChart;
 
-if (!chartCanvas) {
-    console.error("Canvas element #myChart was not found.");
-} else if (typeof Chart === "undefined") {
-    console.error("Chart.js did not load.");
-} else {
-    new Chart(chartCanvas, {
+if (chartCanvas && typeof Chart !== "undefined") {
+    temperatureChart = new Chart(chartCanvas, {
         type: "line",
         data: {
-            labels: ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag"],
-            datasets: [
-                {
-                    label: "Indendørs temperatur",
-                    data: [20, 21, 22, 21.5, 23],
-                    borderColor: "red",
-                    backgroundColor: "rgba(255, 0, 0, 0.1)",
-                    tension: 0.3
-                },
-                {
-                    label: "Udendørs temperatur",
-                    data: [10, 11, 9, 12, 13],
-                    borderColor: "blue",
-                    backgroundColor: "rgba(0, 0, 255, 0.1)",
-                    tension: 0.3
-                }
-            ]
+            labels: [],
+            datasets: [{
+                label: "Indendørs temperatur (°C)",
+                data: [],
+                borderColor: "red",
+                backgroundColor: "rgba(255, 0, 0, 0.1)",
+                tension: 0.3
+            }]
         },
         options: {
             responsive: true,
@@ -130,4 +118,29 @@ if (!chartCanvas) {
         }
     });
 }
+
+async function loadReadings() {
+    if (!thermometerId || !temperatureChart) return;
+
+    try {
+        const response = await fetch(
+            `/api/thermometers/${thermometerId}/readings`
+        );
+        if (!response.ok) return;
+
+        const readings = await response.json();
+        temperatureChart.data.labels = readings.map(
+            reading => new Date(reading.timestamp).toLocaleString("da-DK")
+        );
+        temperatureChart.data.datasets[0].data = readings.map(
+            reading => reading.temperature
+        );
+        temperatureChart.update();
+    } catch (error) {
+        console.error("Could not load temperature readings.", error);
+    }
+}
+
+loadThermometer().then(loadReadings);
+setInterval(loadReadings, 5000);
 

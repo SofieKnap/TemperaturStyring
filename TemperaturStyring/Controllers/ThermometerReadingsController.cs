@@ -1,7 +1,8 @@
-﻿using System.Security.Cryptography;
-using System.Text;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 using TemperaturStyring.Models;
 
 namespace TemperaturStyring.Controllers;
@@ -20,6 +21,35 @@ public class TemperatureReadingsController : ControllerBase
         this.db = db;
         this.configuration = configuration;
     }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<TemperatureReadingDto>>> Get(
+    int thermometerId,
+    CancellationToken cancellationToken)
+    {
+        var exists = await db.Thermometers
+            .AnyAsync(t => t.ThermometerId == thermometerId, cancellationToken);
+
+        if (!exists)
+        {
+            return NotFound("Thermometer not found.");
+        }
+
+        var readings = await db.TemperatureReadings
+            .AsNoTracking()
+            .Where(r => r.ThermometerId == thermometerId)
+            .OrderByDescending(r => r.Timestamp)
+            .Take(200)
+            .Select(r => new TemperatureReadingDto(r.Timestamp, r.CurrentTemp))
+            .ToListAsync(cancellationToken);
+
+        readings.Reverse();
+        return Ok(readings);
+    }
+
+    public record TemperatureReadingDto(DateTime Timestamp, double Temperature);
+
 
     [HttpPost]
     public async Task<IActionResult> Post(
