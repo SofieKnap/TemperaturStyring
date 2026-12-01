@@ -117,47 +117,6 @@ function setSaving(isSaving) {
     simulateWindow.disabled = isSaving;
 }
 
-async function loadHeaterStatus() {
-    try {
-        const response = await fetch("/api/heater");
-
-        if (!response.ok) {
-            document.getElementById("heaterStatus").textContent =
-                "Status kunne ikke hentes";
-            return;
-        }
-
-        const heater = await response.json();
-
-        document.getElementById("heaterStatus").textContent =
-            heater.heaterStatus ? "Tændt" : "Slukket";
-
-    } catch {
-        document.getElementById("heaterStatus").textContent =
-            "Status kunne ikke hentes";
-    }
-}
-
-async function loadWindowStatus() {
-    try {
-        const response = await fetch("/api/window");
-
-        if (!response.ok) {
-            document.getElementById("windowStatus").textContent =
-                "Status kunne ikke hentes";
-            return;
-        }
-
-        const window = await response.json();
-
-        document.getElementById("windowStatus").textContent =
-            window.windowStatus ? "Åbent" : "Lukket";
-
-    } catch {
-        document.getElementById("windowStatus").textContent =
-            "Status kunne ikke hentes";
-    }
-} 
 
 async function loadThermometer() {
     try {
@@ -257,9 +216,82 @@ simulateWindow.addEventListener("click", async () => {
     }
 });
 
-loadThermometer();
-loadHeaterStatus();
-loadWindowStatus();
+async function loadRooms() {
+    try {
+        const response = await fetch("/api/room");
 
-setInterval(loadHeaterStatus, 5000);
-setInterval(loadWindowStatus, 5000);
+        if (!response.ok) {
+            document.getElementById("roomsContainer").textContent =
+                "Rummene kunne ikke hentes.";
+            return;
+        }
+
+        const rooms = await response.json();
+
+        const container = document.getElementById("roomsContainer");
+
+        container.innerHTML = "";
+
+        if (rooms.length === 0) {
+            container.textContent = "Der er endnu ikke oprettet nogen rum.";
+            return;
+        }
+
+        rooms.forEach(room => {
+            const roomCard = document.createElement("section");
+            roomCard.className = "room-card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = room.name;
+
+            roomCard.appendChild(heading);
+
+            const temperature = document.createElement("p");
+            temperature.className = "room-temperature";
+
+            temperature.textContent = room.thermometer
+                ? `${temperatureFormat.format(room.thermometer.currentTemp)} °C`
+                : "Intet termometer tilknyttet";
+
+            roomCard.appendChild(temperature);
+
+            const heaterStatus = document.createElement("p");
+            heaterStatus.className = "device-status-item";
+
+
+            heaterStatus.textContent = room.heater
+                ? `Varme: ${room.heater.heaterStatus ? "Tændt" : "Slukket"}`
+                : "Intet varmeelement tilknyttet";
+
+            
+
+            const windowStatus = document.createElement("p");
+            windowStatus.className = "device-status-item";
+
+            windowStatus.textContent = room.window
+                ? `Vindue: ${room.window.windowStatus ? "Åbent" : "Lukket"}`
+                : "Intet vindue tilknyttet";
+
+            const statusGrid = document.createElement("div");
+            statusGrid.className = "device-status-grid";
+
+            statusGrid.appendChild(heaterStatus);
+            statusGrid.appendChild(windowStatus);
+
+            roomCard.appendChild(statusGrid);
+
+            container.appendChild(roomCard);
+        }); 
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("roomsContainer").textContent =
+            "Rummene kunne ikke hentes.";
+    } 
+}
+
+loadThermometer();
+loadRooms();
+
+setInterval(loadRooms, 5000);
