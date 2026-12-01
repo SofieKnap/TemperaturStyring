@@ -164,7 +164,7 @@ input {
 }
 
 /* US05 - Device status */
-#deviceStatus {
+.room-card {
     margin-bottom: 1.5rem;
     padding: clamp(1rem, 4vw, 1.5rem);
     border: 1px solid #263b58;
@@ -173,10 +173,21 @@ input {
     color: #fff;
 }
 
-    #deviceStatus h2 {
-        margin: 0 0 1rem;
-        font-size: 1.25rem;
-    }
+.room-card h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+}
+
+.room-temperature {
+    margin: 0 0 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+#roomsContainer {
+    display: grid;
+    gap: 1rem;
+}
 
 .device-status-grid {
     display: grid;
@@ -205,23 +216,24 @@ input {
 
 .device-status-footer {
     margin: 1rem 0 0;
-    color: #d4e1ef;
+    color: #526174;
     font-size: 0.75rem;
 }
+
 /* Dashboard layout */
 .dashboard-page {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
     justify-content: center;
     align-items: start;
+    align-content: start;
     gap: 2rem;
 }
-
     .dashboard-page .card {
         width: 100%;
     }
 
-#deviceStatus {
+.room-card {
     width: 100%;
     margin-bottom: 0;
 }
