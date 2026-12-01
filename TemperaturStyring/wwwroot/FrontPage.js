@@ -1,51 +1,5 @@
 ﻿// Chart initialization
 const chartCanvas = document.getElementById("myChart");
-let temperatureChart;
-
-if (chartCanvas && typeof Chart !== "undefined") {
-    temperatureChart = new Chart(chartCanvas, {
-        type: "line",
-        data: {
-            labels: [],
-            datasets: [{
-                label: "Indendørs temperatur (°C)",
-                data: [],
-                borderColor: "red",
-                backgroundColor: "rgba(255, 0, 0, 0.1)",
-                tension: 0.3
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    });
-}
-
-async function loadReadings() {
-    if (!thermometerId || !temperatureChart) return;
-
-    try {
-        const response = await fetch(
-            `/api/thermometers/${thermometerId}/readings`
-        );
-        if (!response.ok) return;
-
-        const readings = await response.json();
-        temperatureChart.data.labels = readings.map(
-            reading => new Date(reading.timestamp).toLocaleString("da-DK")
-        );
-        temperatureChart.data.datasets[0].data = readings.map(
-            reading => reading.temperature
-        );
-        temperatureChart.update();
-    } catch (error) {
-        console.error("Could not load temperature readings.", error);
-    }
-}
-
-
-
 const form = document.getElementById("limitsForm");
 const minInput = document.getElementById("minTemp");
 const maxInput = document.getElementById("maxTemp");
@@ -301,6 +255,49 @@ async function loadRooms() {
         document.getElementById("roomsContainer").textContent =
             "Rummene kunne ikke hentes.";
     } 
+}
+
+async function loadReadings() {
+    if (!thermometerId || !temperatureChart) return;
+
+    try {
+        const response = await fetch(
+            `/api/thermometers/${thermometerId}/readings`
+        );
+        if (!response.ok) return;
+
+        const readings = await response.json();
+        temperatureChart.data.labels = readings.map(
+            reading => new Date(reading.timestamp).toLocaleString("da-DK")
+        );
+        temperatureChart.data.datasets[0].data = readings.map(
+            reading => reading.temperature
+        );
+        temperatureChart.update();
+    } catch (error) {
+        console.error("Could not load temperature readings.", error);
+    }
+}
+let temperatureChart;
+
+if (chartCanvas && typeof Chart !== "undefined") {
+    temperatureChart = new Chart(chartCanvas, {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Indendørs temperatur (°C)",
+                data: [],
+                borderColor: "red",
+                backgroundColor: "rgba(255, 0, 0, 0.1)",
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
 }
 
 async function loadReadings() {
