@@ -31,6 +31,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
 builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
+builder.Services.AddScoped<RoomRepositoryDatabaseEF>();
 
 var app = builder.Build();
 
@@ -49,18 +50,10 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
     {
-        bool isFrontPage =
-            context.Context.Request.Path.Value?
-                .Equals("/FrontPage.html", StringComparison.OrdinalIgnoreCase)
-                == true;
-
-        bool isAuthenticated =
-            context.Context.User.Identity?.IsAuthenticated == true;
-
-        if (isFrontPage && !isAuthenticated)
+        if (context.Context.Request.Path.Equals("/FrontPage.js", StringComparison.OrdinalIgnoreCase) ||
+            context.Context.Request.Path.Equals("/Index.css", StringComparison.OrdinalIgnoreCase))
         {
-            context.Context.Response.StatusCode = StatusCodes.Status404NotFound;
-            context.Context.Response.ContentLength = 0;
+            context.Context.Response.Headers.CacheControl = "no-cache";
         }
     }
 });

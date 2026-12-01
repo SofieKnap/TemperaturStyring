@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/Index.css" />
 </head>
 
-<body>
+<body class="dashboard-page">
     <main class="card">
         <h1 class="card-title">Temperaturstyring</h1>
 
@@ -30,6 +30,18 @@
 
         <p id="message" role="status"></p>
     </main>
+
+    <div class="card">
+        <h1 class="card-title">Rumoversigt</h1>
+
+        <section id="roomsContainer">
+            <p>Henter rum...</p>
+        </section>
+
+        <p class="device-status-footer">
+            Opdateres automatisk hvert 5. sekund
+        </p>
+    </div>
 
     <div class="chart-container">
         <canvas id="myChart"></canvas>

@@ -234,31 +234,33 @@ namespace TemperaturStyring.Migrations
                     b.Property<bool>("HeaterStatus")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int");
+
                     b.HasKey("HeaterId");
+
+                    b.HasIndex("RoomId")
+                        .IsUnique()
+                        .HasFilter("[RoomId] IS NOT NULL");
 
                     b.ToTable("Heaters");
                 });
 
-            modelBuilder.Entity("TemperaturStyring.Models.TemperatureReading", b =>
+            modelBuilder.Entity("TemperaturStyring.Models.Room", b =>
                 {
-                    b.Property<int>("TemperatureReadingId")
+                    b.Property<int>("RoomId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TemperatureReadingId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoomId"));
 
-                    b.Property<double>("CurrentTemp")
-                        .HasColumnType("float");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ThermometerId")
-                        .HasColumnType("int");
+                    b.HasKey("RoomId");
 
-                    b.Property<DateTime>("Timestamp")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("TemperatureReadingId");
-
-                    b.ToTable("TemperatureReadings");
+                    b.ToTable("Rooms");
                 });
 
             modelBuilder.Entity("TemperaturStyring.Models.Thermometer", b =>
@@ -281,7 +283,14 @@ namespace TemperaturStyring.Migrations
                     b.Property<bool?>("ReportedWindowOpen")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int");
+
                     b.HasKey("ThermometerId");
+
+                    b.HasIndex("RoomId")
+                        .IsUnique()
+                        .HasFilter("[RoomId] IS NOT NULL");
 
                     b.ToTable("Thermometers");
                 });
@@ -300,10 +309,17 @@ namespace TemperaturStyring.Migrations
                     b.Property<double>("OutsideTemp")
                         .HasColumnType("float");
 
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("WindowStatus")
                         .HasColumnType("bit");
 
                     b.HasKey("WindowId");
+
+                    b.HasIndex("RoomId")
+                        .IsUnique()
+                        .HasFilter("[RoomId] IS NOT NULL");
 
                     b.ToTable("Windows");
                 });
@@ -357,6 +373,36 @@ namespace TemperaturStyring.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TemperaturStyring.Models.Heater", b =>
+                {
+                    b.HasOne("TemperaturStyring.Models.Room", null)
+                        .WithOne("Heater")
+                        .HasForeignKey("TemperaturStyring.Models.Heater", "RoomId");
+                });
+
+            modelBuilder.Entity("TemperaturStyring.Models.Thermometer", b =>
+                {
+                    b.HasOne("TemperaturStyring.Models.Room", null)
+                        .WithOne("Thermometer")
+                        .HasForeignKey("TemperaturStyring.Models.Thermometer", "RoomId");
+                });
+
+            modelBuilder.Entity("TemperaturStyring.Models.Window", b =>
+                {
+                    b.HasOne("TemperaturStyring.Models.Room", null)
+                        .WithOne("Window")
+                        .HasForeignKey("TemperaturStyring.Models.Window", "RoomId");
+                });
+
+            modelBuilder.Entity("TemperaturStyring.Models.Room", b =>
+                {
+                    b.Navigation("Heater");
+
+                    b.Navigation("Thermometer");
+
+                    b.Navigation("Window");
                 });
 #pragma warning restore 612, 618
         }

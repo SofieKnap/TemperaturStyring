@@ -16,6 +16,46 @@ public class ThermometerController : ControllerBase
         this.context = context;
     }
 
+    private async Task SynchronizeDevices(Thermometer thermometer)
+    {
+        if (thermometer.RoomId == null)
+        {
+            return;
+        }
+
+        var heater = await context.Heaters
+            .FirstOrDefaultAsync(h => h.RoomId == thermometer.RoomId);
+
+        var window = await context.Windows
+            .FirstOrDefaultAsync(w => w.RoomId == thermometer.RoomId);
+
+        if (window != null)
+        {
+            if (thermometer.WindowOpen)
+            {
+                window.OpenWindow();
+            }
+            else
+            {
+                window.CloseWindow();
+            }
+        }
+
+        if (heater != null)
+        {
+            heater.CurrentTemp = thermometer.CurrentTemp;
+
+            if (thermometer.HeaterOn)
+            {
+                heater.TurnOnHeater();
+            }
+            else
+            {
+                heater.TurnOffHeater();
+            }
+        }
+    }
+
 
     // GET: api/Thermometer
     [HttpGet]
@@ -51,6 +91,7 @@ public class ThermometerController : ControllerBase
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<Thermometer>> Post(Thermometer thermometer)
     {
         if (!double.IsFinite(thermometer.CurrentTemp))
@@ -67,6 +108,21 @@ public class ThermometerController : ControllerBase
             return BadRequest(exception.Message);
         }
 
+        if (thermometer.RoomId != null)
+        {
+            if (!await context.Rooms.AnyAsync(
+                r => r.RoomId == thermometer.RoomId))
+            {
+                return BadRequest("Room does not exist.");
+            }
+
+            if (await context.Thermometers.AnyAsync(
+                t => t.RoomId == thermometer.RoomId))
+            {
+                return Conflict("Room already has a thermometer.");
+            }
+        }
+        
         thermometer.ThermometerId = 0;
         context.Thermometers.Add(thermometer);
         await context.SaveChangesAsync();
@@ -76,7 +132,6 @@ public class ThermometerController : ControllerBase
             new { id = thermometer.ThermometerId },
             thermometer);
     }
-
 
 
     // PUT: api/Thermometer/1
@@ -110,9 +165,11 @@ public class ThermometerController : ControllerBase
         }
 
         thermometer.CurrentTemp = updatedThermometer.CurrentTemp;
+
+        await SynchronizeDevices(thermometer);
         await context.SaveChangesAsync();
 
-        return NoContent();
+        return NoContent(); 
     }
 
     [HttpPut("{id:int}/limits")]
@@ -142,9 +199,10 @@ public class ThermometerController : ControllerBase
             return BadRequest(exception.Message);
         }
 
+        await SynchronizeDevices(thermometer);
         await context.SaveChangesAsync();
 
-        return Ok(thermometer);
+        return Ok(thermometer); 
     }
 
 
@@ -168,6 +226,39 @@ public class ThermometerController : ControllerBase
         }
 
         thermometer.ReportedWindowOpen = isOpen;
+
+        await SynchronizeDevices(thermometer);
+        await context.SaveChangesAsync();
+
+        return Ok(thermometer);
+    }
+
+    [HttpPut("{id:int}/room")]
+    public async Task<ActionResult<Thermometer>> AssignRoom(
+    int id, [FromBody] int? roomId)
+    {
+        var thermometer = await context.Thermometers.FindAsync(id);
+
+        if (thermometer is null)
+        {
+            return NotFound();
+        }
+
+        if (roomId != null)
+        {
+            if (!await context.Rooms.AnyAsync(r => r.RoomId == roomId))
+            {
+                return BadRequest("Room does not exist.");
+            }
+
+            if (await context.Thermometers.AnyAsync(t =>
+                t.RoomId == roomId && t.ThermometerId != id))
+            {
+                return Conflict("Room already has a thermometer.");
+            }
+        }
+
+        thermometer.RoomId = roomId;
         await context.SaveChangesAsync();
 
         return Ok(thermometer);

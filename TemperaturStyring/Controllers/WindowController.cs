@@ -30,14 +30,20 @@ namespace TemperaturStyring.Controllers
         [HttpPost]
         public ActionResult<Window> Add(Window window)
         {
-            if (_repository.GetAll().Count > 0)
+            try
             {
-                return Conflict("A window already exists.");
+                Window newWindow = _repository.Add(window);
+
+                return Created("/api/window", newWindow);
             }
-
-            Window newWindow = _repository.Add(window);
-
-            return Created("/api/window", newWindow);
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
         }
 
         [HttpPut]
@@ -52,5 +58,31 @@ namespace TemperaturStyring.Controllers
 
             return Ok(_repository.Update(window.WindowId, status));
         }
+
+        [HttpPut("{id}/room")]
+        public ActionResult<Window> AssignRoom(int id, [FromBody] int? roomId)
+        {
+            try
+            {
+                Window? window = _repository.AssignRoom(id, roomId);
+
+                if (window == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(window);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+        }
+
+
     }
 }
