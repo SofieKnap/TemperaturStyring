@@ -261,4 +261,32 @@ input {
     body {
         grid-template-columns: minmax(0, 400px);
     }
-} 
+}
+.weather-widget {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    padding: 20px;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.weather-display {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+    .weather-display img {
+        width: 80px;
+        height: 80px;
+    }
+
+.weather-details p {
+    margin: 5px 0;
+}
+
+.temperature {
+    font-size: 28px;
+    font-weight: bold;
+}

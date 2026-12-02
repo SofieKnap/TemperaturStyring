@@ -321,6 +321,78 @@ async function loadReadings() {
         console.error("Could not load temperature readings.", error);
     }
 }
+// Weather display
+async function loadCurrentWeather() {
+    try {
+        const latitude = 55.6411;   // Roskilde
+        const longitude = 12.0795;  // Roskilde
+
+        const response = await fetch(`/api/weather/current?latitude=${latitude}&longitude=${longitude}`);
+
+        if (!response.ok) return;
+
+        const weather = await response.json();
+
+        const weatherContainer = document.getElementById('weatherContainer');
+        if (weatherContainer) {
+            weatherContainer.innerHTML = `
+                <section class="weather-widget">
+                    <h2>Vejr i Roskilde: ${weather.description}</h2>
+                    <div class="weather-display">
+                        <img src="${weather.iconUrl}" alt="${weather.description}" />
+                        <div class="weather-details">
+                            <p class="temperature">${weather.temperature}°C</p>
+                            <p class="humidity">Fugtighed: ${weather.humidity}%</p>
+                            <p class="wind">Vindstyrke: ${weather.windSpeed} m/s</p>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+    } catch (error) {
+        console.error('Could not load weather:', error);
+    }
+}
+
+// Load weekly weather and add to chart
+async function loadWeeklyWeather() {
+    if (!temperatureChart) return;
+
+    try {
+        const latitude = 55.6411;   // Roskilde
+        const longitude = 12.0795;  // Roskilde
+
+        const response = await fetch(`/api/weather/weekly?latitude=${latitude}&longitude=${longitude}`);
+
+        if (!response.ok) return;
+
+        const weeklyData = await response.json();
+
+        if (weeklyData.dailyForecasts && weeklyData.dailyForecasts.length > 0) {
+            const weatherLabels = weeklyData.dailyForecasts.map(f =>
+                new Date(f.date).toLocaleDateString('da-DK')
+            );
+            const weatherTemps = weeklyData.dailyForecasts.map(f => f.temperature);
+
+            temperatureChart.data.datasets.push({
+                label: 'Vejrtemperatur Roskilde (°C)',
+                data: weatherTemps,
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                tension: 0.3,
+                fill: false
+            });
+
+            temperatureChart.update();
+        }
+    } catch (error) {
+        console.error('Could not load weekly weather:', error);
+    }
+}
+
+// Call when page loads
+loadCurrentWeather();
+loadWeeklyWeather().then(() => loadReadings());
 
 loadThermometer().then(loadReadings);
 setInterval(loadReadings, 5000);
