@@ -6,7 +6,7 @@
     <title>Login</title>
     <link rel="stylesheet" href="/Index.css" />
 </head>
-<body>
+<body class="login-page">
     <main class="card">
         <h1 class="card-title">Login</h1>
 
@@ -31,7 +31,8 @@
         </form>
     </main>
 
-    <script>const form = document.getElementById("loginForm");
+    <script>
+    const form = document.getElementById("loginForm");
         const message = document.getElementById("loginMessage");
 
         form.addEventListener("submit", async event => {
@@ -53,7 +54,7 @@
 
             if (response.ok) {
                 window.location.href = "/FrontPage.html";
-           
+
             } else {
                 message.textContent = "Invalid email or password.";
             }

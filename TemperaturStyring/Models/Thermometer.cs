@@ -3,6 +3,7 @@
     public class Thermometer
     {
         public int ThermometerId { get; set; }
+        public int? RoomId { get; set; }
         public double CurrentTemp { get; set; }
         public double MinTemp { get; set; }
         public double MaxTemp { get; set; }

@@ -24,19 +24,43 @@ namespace TemperaturStyring.Controllers
             }
 
             return Ok(heater);
-        } 
+        }
+
+        [HttpGet("{id}")]
+        public ActionResult<Heater> GetById(int id)
+        {
+            Heater? heater = _repository.GetById(id);
+
+            if (heater == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(heater);
+        }
+
         [HttpPost]
         public ActionResult<Heater> Add(Heater heater)
         {
-            if (_repository.GetAll().Count > 0)
+            try
             {
-                return Conflict("A heater already exists.");
+                Heater newHeater = _repository.Add(heater);
+
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = newHeater.HeaterId },
+                    newHeater);
             }
-
-            Heater newHeater = _repository.Add(heater);
-
-            return Created("/api/heater", newHeater);
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
         }
+
         [HttpPut]
         public ActionResult<Heater> Update([FromBody] bool status)
         {
@@ -48,6 +72,43 @@ namespace TemperaturStyring.Controllers
             }
 
             return Ok(_repository.Update(heater.HeaterId, status));
-        } 
+        }
+
+        [HttpPut("{id}")]
+        public ActionResult<Heater> UpdateById(int id, [FromBody] bool status)
+        {
+            Heater? heater = _repository.Update(id, status);
+
+            if (heater == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(heater);
+        }
+
+        [HttpPut("{id}/room")]
+        public ActionResult<Heater> AssignRoom(int id, [FromBody] int? roomId)
+        {
+            try
+            {
+                Heater? heater = _repository.AssignRoom(id, roomId);
+
+                if (heater == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(heater);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+        }
     }
 } 

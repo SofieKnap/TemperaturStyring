@@ -1,39 +1,5 @@
 ﻿// Chart initialization
 const chartCanvas = document.getElementById("myChart");
-
-if (!chartCanvas) {
-    console.error("Canvas element #myChart was not found.");
-} else if (typeof Chart === "undefined") {
-    console.error("Chart.js did not load.");
-} else {
-    new Chart(chartCanvas, {
-        type: "line",
-        data: {
-            labels: ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag"],
-            datasets: [
-                {
-                    label: "Indendørs temperatur",
-                    data: [20, 21, 22, 21.5, 23],
-                    borderColor: "red",
-                    backgroundColor: "rgba(255, 0, 0, 0.1)",
-                    tension: 0.3
-                },
-                {
-                    label: "Udendørs temperatur",
-                    data: [10, 11, 9, 12, 13],
-                    borderColor: "blue",
-                    backgroundColor: "rgba(0, 0, 255, 0.1)",
-                    tension: 0.3
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    });
-}
-
 const form = document.getElementById("limitsForm");
 const minInput = document.getElementById("minTemp");
 const maxInput = document.getElementById("maxTemp");
@@ -116,6 +82,7 @@ function setSaving(isSaving) {
     saveButton.disabled = isSaving;
     simulateWindow.disabled = isSaving;
 }
+
 
 async function loadThermometer() {
     try {
@@ -215,4 +182,148 @@ simulateWindow.addEventListener("click", async () => {
     }
 });
 
-loadThermometer();
+async function loadRooms() {
+    try {
+        const response = await fetch("/api/room");
+
+        if (!response.ok) {
+            document.getElementById("roomsContainer").textContent =
+                "Rummene kunne ikke hentes.";
+            return;
+        }
+
+        const rooms = await response.json();
+
+        const container = document.getElementById("roomsContainer");
+
+        container.innerHTML = "";
+
+        if (rooms.length === 0) {
+            container.textContent = "Der er endnu ikke oprettet nogen rum.";
+            return;
+        }
+
+        rooms.forEach(room => {
+            const roomCard = document.createElement("section");
+            roomCard.className = "room-card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = room.name;
+
+            roomCard.appendChild(heading);
+
+            const temperature = document.createElement("p");
+            temperature.className = "room-temperature";
+
+            temperature.textContent = room.thermometer
+                ? `${temperatureFormat.format(room.thermometer.currentTemp)} °C`
+                : "Intet termometer tilknyttet";
+
+            roomCard.appendChild(temperature);
+
+            const heaterStatus = document.createElement("p");
+            heaterStatus.className = "device-status-item";
+
+
+            heaterStatus.textContent = room.heater
+                ? `Varme: ${room.heater.heaterStatus ? "Tændt" : "Slukket"}`
+                : "Intet varmeelement tilknyttet";
+
+            
+
+            const windowStatus = document.createElement("p");
+            windowStatus.className = "device-status-item";
+
+            windowStatus.textContent = room.window
+                ? `Vindue: ${room.window.windowStatus ? "Åbent" : "Lukket"}`
+                : "Intet vindue tilknyttet";
+
+            const statusGrid = document.createElement("div");
+            statusGrid.className = "device-status-grid";
+
+            statusGrid.appendChild(heaterStatus);
+            statusGrid.appendChild(windowStatus);
+
+            roomCard.appendChild(statusGrid);
+
+            container.appendChild(roomCard);
+        }); 
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("roomsContainer").textContent =
+            "Rummene kunne ikke hentes.";
+    } 
+}
+
+async function loadReadings() {
+    if (!thermometerId || !temperatureChart) return;
+
+    try {
+        const response = await fetch(
+            `/api/thermometers/${thermometerId}/readings`
+        );
+        if (!response.ok) return;
+
+        const readings = await response.json();
+        temperatureChart.data.labels = readings.map(
+            reading => new Date(reading.timestamp).toLocaleString("da-DK")
+        );
+        temperatureChart.data.datasets[0].data = readings.map(
+            reading => reading.temperature
+        );
+        temperatureChart.update();
+    } catch (error) {
+        console.error("Could not load temperature readings.", error);
+    }
+}
+let temperatureChart;
+
+if (chartCanvas && typeof Chart !== "undefined") {
+    temperatureChart = new Chart(chartCanvas, {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Indendørs temperatur (°C)",
+                data: [],
+                borderColor: "red",
+                backgroundColor: "rgba(255, 0, 0, 0.1)",
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+async function loadReadings() {
+    if (!thermometerId || !temperatureChart) return;
+
+    try {
+        const response = await fetch(
+            `/api/thermometers/${thermometerId}/readings`
+        );
+        if (!response.ok) return;
+
+        const readings = await response.json();
+        temperatureChart.data.labels = readings.map(
+            reading => new Date(reading.timestamp).toLocaleString("da-DK")
+        );
+        temperatureChart.data.datasets[0].data = readings.map(
+            reading => reading.temperature
+        );
+        temperatureChart.update();
+    } catch (error) {
+        console.error("Could not load temperature readings.", error);
+    }
+}
+
+loadThermometer().then(loadReadings);
+setInterval(loadReadings, 5000);
+
+loadRooms();
+setInterval(loadRooms, 5000);
