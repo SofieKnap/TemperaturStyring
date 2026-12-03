@@ -39,7 +39,7 @@
         </section>
 
         <p class="device-status-footer">
-            Opdateres automatisk hvert 5. sekund
+            Opdateres automatisk hvert 60 sekund
         </p>
     </div>
 
@@ -47,6 +47,12 @@
         <canvas id="myChart"></canvas>
     </div>
     <div id="weatherContainer"></div>
+
+    <section class="room-card co2-card" aria-live="polite">
+        <h2>CO₂ level</h2>
+        <p id="co2Reading">Waiting for a reading…</p>
+        <p id="co2Status"></p>
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
     <script src="/FrontPage.js"></script>

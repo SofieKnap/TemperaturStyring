@@ -257,27 +257,6 @@ async function loadRooms() {
     } 
 }
 
-async function loadReadings() {
-    if (!thermometerId || !temperatureChart) return;
-
-    try {
-        const response = await fetch(
-            `/api/thermometers/${thermometerId}/readings`
-        );
-        if (!response.ok) return;
-
-        const readings = await response.json();
-        temperatureChart.data.labels = readings.map(
-            reading => new Date(reading.timestamp).toLocaleString("da-DK")
-        );
-        temperatureChart.data.datasets[0].data = readings.map(
-            reading => reading.temperature
-        );
-        temperatureChart.update();
-    } catch (error) {
-        console.error("Could not load temperature readings.", error);
-    }
-}
 let temperatureChart;
 
 if (chartCanvas && typeof Chart !== "undefined") {
@@ -299,26 +278,62 @@ if (chartCanvas && typeof Chart !== "undefined") {
         }
     });
 }
-
 async function loadReadings() {
-    if (!thermometerId || !temperatureChart) return;
+    if (thermometerId == null) return;
+
+    const co2Reading = document.getElementById("co2Reading");
+    const co2Status = document.getElementById("co2Status");
+    const highThresholdPpm = 1000;
 
     try {
         const response = await fetch(
             `/api/thermometers/${thermometerId}/readings`
         );
-        if (!response.ok) return;
+
+        if (!response.ok) {
+            throw new Error(`Readings request failed: ${response.status}`);
+        }
 
         const readings = await response.json();
-        temperatureChart.data.labels = readings.map(
-            reading => new Date(reading.timestamp).toLocaleString("da-DK")
-        );
-        temperatureChart.data.datasets[0].data = readings.map(
-            reading => reading.temperature
-        );
-        temperatureChart.update();
+
+        if (readings.length === 0) {
+            co2Reading.textContent = "No readings yet.";
+            co2Status.textContent = "";
+            return;
+        }
+
+        const latest = readings[readings.length - 1];
+
+        if (latest.co2Ppm == null) {
+            co2Reading.textContent = "No CO₂ value in the latest reading.";
+            co2Status.textContent = "";
+            co2Status.classList.remove("co2-status-high", "co2-status-normal");
+        } else {
+            const isHigh = latest.co2Ppm > highThresholdPpm;
+
+            co2Reading.textContent =
+                `${temperatureFormat.format(latest.co2Ppm)} ppm`;
+            co2Status.textContent = isHigh
+                ? `Too high (above ${highThresholdPpm} ppm)`
+                : "Within normal range";
+
+            co2Status.classList.toggle("co2-status-high", isHigh);
+            co2Status.classList.toggle("co2-status-normal", !isHigh);
+        }
+
+        if (temperatureChart) {
+            temperatureChart.data.labels = readings.map(
+                reading => new Date(reading.timestamp).toLocaleString("da-DK")
+            );
+            temperatureChart.data.datasets[0].data = readings.map(
+                reading => reading.temperature
+            );
+            temperatureChart.update();
+        }
     } catch (error) {
-        console.error("Could not load temperature readings.", error);
+        console.error("Could not load readings.", error);
+        co2Reading.textContent = "CO₂ reading unavailable.";
+        co2Status.textContent = "";
     }
 }
 // Weather display
