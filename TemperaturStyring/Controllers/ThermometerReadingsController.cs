@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
-using System.Text;
 using TemperaturStyring.Models;
 
 namespace TemperaturStyring.Controllers;
@@ -25,8 +25,8 @@ public class TemperatureReadingsController : ControllerBase
     [Authorize]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<TemperatureReadingDto>>> Get(
-    int thermometerId,
-    CancellationToken cancellationToken)
+        int thermometerId,
+        CancellationToken cancellationToken)
     {
         var exists = await db.Thermometers
             .AnyAsync(t => t.ThermometerId == thermometerId, cancellationToken);
@@ -41,15 +41,15 @@ public class TemperatureReadingsController : ControllerBase
             .Where(r => r.ThermometerId == thermometerId)
             .OrderByDescending(r => r.Timestamp)
             .Take(200)
-            .Select(r => new TemperatureReadingDto(r.Timestamp, r.CurrentTemp))
+            .Select(r => new TemperatureReadingDto(
+                r.Timestamp,
+                r.CurrentTemp,
+                r.Co2Ppm))
             .ToListAsync(cancellationToken);
 
         readings.Reverse();
         return Ok(readings);
     }
-
-    public record TemperatureReadingDto(DateTime Timestamp, double Temperature);
-
 
     [HttpPost]
     public async Task<IActionResult> Post(
@@ -74,6 +74,12 @@ public class TemperatureReadingsController : ControllerBase
             return BadRequest("Temperature must be a finite number.");
         }
 
+        if (request.Co2Ppm is double co2Ppm &&
+            (!double.IsFinite(co2Ppm) || co2Ppm < 0))
+        {
+            return BadRequest("CO2 must be a finite, non-negative value.");
+        }
+
         var thermometer = await db.Thermometers
             .SingleOrDefaultAsync(
                 item => item.ThermometerId == thermometerId,
@@ -88,6 +94,7 @@ public class TemperatureReadingsController : ControllerBase
         {
             ThermometerId = thermometerId,
             CurrentTemp = request.Temperature,
+            Co2Ppm = request.Co2Ppm,
             Timestamp = DateTime.UtcNow
         };
 
@@ -98,6 +105,13 @@ public class TemperatureReadingsController : ControllerBase
 
         return StatusCode(StatusCodes.Status201Created, reading);
     }
+
+    public record TemperatureReadingDto(
+        DateTime Timestamp,
+        double Temperature,
+        double? Co2Ppm);
 }
 
-public record TemperatureReadingRequest(double Temperature);
+public record TemperatureReadingRequest(
+    double Temperature,
+    double? Co2Ppm = null);
