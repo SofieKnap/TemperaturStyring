@@ -68,6 +68,67 @@ input {
     box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
 }
 
+/* Notification layout */
+.notification-box {
+    padding: 1rem;
+    border: 1px solid #d5dce5;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.notification-box h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+}
+
+#notificationRooms {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notification-room h3 {
+    margin: 0 0 0.5rem;
+    color: #263b58;
+    font-size: 0.95rem;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item,
+.notification-empty {
+    padding: 0.7rem 0.8rem;
+    border-radius: 7px;
+    background: #e9f1fb;
+    color: #263b58;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.notification-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.notification-item time {
+    color: #52657b;
+    font-size: 0.8rem;
+}
+
+.notification-empty {
+    color: #52657b;
+    font-style: italic;
+}
+
+
 .us04-heating-panel {
     margin-bottom: 1.5rem;
     padding: clamp(1rem, 4vw, 1.5rem);
@@ -250,3 +311,5 @@ input {
         grid-template-columns: minmax(0, 400px);
     }
 } 
+
+

@@ -39,9 +39,15 @@ const minInput = document.getElementById("minTemp");
 const maxInput = document.getElementById("maxTemp");
 const saveButton = document.getElementById("saveButton");
 const message = document.getElementById("message");
+const notificationRooms = document.getElementById("notificationRooms");
 const temperatureFormat = new Intl.NumberFormat("da-DK", {
     maximumFractionDigits: 20
 });
+const notificationTimeFormat = new Intl.DateTimeFormat("da-DK", {
+    dateStyle: "short",
+    timeStyle: "medium"
+});
+const notificationRoomLists = new Map();
 
 const heatingPanel = document.createElement("section");
 heatingPanel.className = "us04-heating-panel";
@@ -84,6 +90,42 @@ const simulateWindow = heatingPanel.querySelector("#us04-simulate-window");
 
 let thermometerId;
 let windowIsOpen;
+
+function addWindowNotification(roomName, action, clickedAt) {
+    notificationRooms.querySelector(".notification-empty")?.remove();
+
+    let notificationList = notificationRoomLists.get(roomName);
+
+    if (!notificationList) {
+        const roomSection = document.createElement("section");
+        roomSection.className = "notification-room";
+
+        const roomHeading = document.createElement("h3");
+        roomHeading.textContent = roomName;
+
+        notificationList = document.createElement("ul");
+        notificationList.className = "notification-list";
+
+        roomSection.append(roomHeading, notificationList);
+        notificationRooms.append(roomSection);
+        notificationRoomLists.set(roomName, notificationList);
+    }
+
+    const notification = document.createElement("li");
+    notification.className = "notification-item";
+    notification.innerHTML = `
+        <time datetime="${clickedAt.toISOString()}">
+            ${notificationTimeFormat.format(clickedAt)}
+        </time>
+        <span>Vinduet blev ${action}.</span>
+    `;
+
+    notificationList.prepend(notification);
+
+    while (notificationList.children.length > 2) {
+        notificationList.lastElementChild.remove();
+    }
+}
 
 function showHeating(thermometer) {
     thermometerId = thermometer.thermometerId;
@@ -228,6 +270,9 @@ form.addEventListener("submit", async event => {
 });
 
 simulateWindow.addEventListener("click", async () => {
+    const clickedAt = new Date();
+    const action = windowIsOpen ? "lukket" : "åbnet";
+
     setSaving(true);
     message.textContent = "";
 
@@ -249,6 +294,7 @@ simulateWindow.addEventListener("click", async () => {
         }
 
         showHeating(await response.json());
+        addWindowNotification("Stue", action, clickedAt);
         message.textContent = windowIsOpen ? "Vinduet er nu simuleret åbent." : "Vinduet er nu simuleret lukket.";
     } catch {
         message.textContent = "Vinduets status kunne ikke gemmes.";
