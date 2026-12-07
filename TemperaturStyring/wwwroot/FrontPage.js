@@ -1,39 +1,5 @@
 ﻿// Chart initialization
 const chartCanvas = document.getElementById("myChart");
-
-if (!chartCanvas) {
-    console.error("Canvas element #myChart was not found.");
-} else if (typeof Chart === "undefined") {
-    console.error("Chart.js did not load.");
-} else {
-    new Chart(chartCanvas, {
-        type: "line",
-        data: {
-            labels: ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag"],
-            datasets: [
-                {
-                    label: "Indendørs temperatur",
-                    data: [20, 21, 22, 21.5, 23],
-                    borderColor: "red",
-                    backgroundColor: "rgba(255, 0, 0, 0.1)",
-                    tension: 0.3
-                },
-                {
-                    label: "Udendørs temperatur",
-                    data: [10, 11, 9, 12, 13],
-                    borderColor: "blue",
-                    backgroundColor: "rgba(0, 0, 255, 0.1)",
-                    tension: 0.3
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false
-        }
-    });
-}
-
 const form = document.getElementById("limitsForm");
 const minInput = document.getElementById("minTemp");
 const maxInput = document.getElementById("maxTemp");
@@ -159,47 +125,6 @@ function setSaving(isSaving) {
     simulateWindow.disabled = isSaving;
 }
 
-async function loadHeaterStatus() {
-    try {
-        const response = await fetch("/api/heater");
-
-        if (!response.ok) {
-            document.getElementById("heaterStatus").textContent =
-                "Status kunne ikke hentes";
-            return;
-        }
-
-        const heater = await response.json();
-
-        document.getElementById("heaterStatus").textContent =
-            heater.heaterStatus ? "Tændt" : "Slukket";
-
-    } catch {
-        document.getElementById("heaterStatus").textContent =
-            "Status kunne ikke hentes";
-    }
-}
-
-async function loadWindowStatus() {
-    try {
-        const response = await fetch("/api/window");
-
-        if (!response.ok) {
-            document.getElementById("windowStatus").textContent =
-                "Status kunne ikke hentes";
-            return;
-        }
-
-        const window = await response.json();
-
-        document.getElementById("windowStatus").textContent =
-            window.windowStatus ? "Åbent" : "Lukket";
-
-    } catch {
-        document.getElementById("windowStatus").textContent =
-            "Status kunne ikke hentes";
-    }
-} 
 
 async function loadThermometer() {
     try {
@@ -303,9 +228,235 @@ simulateWindow.addEventListener("click", async () => {
     }
 });
 
-loadThermometer();
-loadHeaterStatus();
-loadWindowStatus();
+async function loadRooms() {
+    try {
+        const response = await fetch("/api/room");
 
-setInterval(loadHeaterStatus, 5000);
-setInterval(loadWindowStatus, 5000);
+        if (!response.ok) {
+            document.getElementById("roomsContainer").textContent =
+                "Rummene kunne ikke hentes.";
+            return;
+        }
+
+        const rooms = await response.json();
+
+        const container = document.getElementById("roomsContainer");
+
+        container.innerHTML = "";
+
+        if (rooms.length === 0) {
+            container.textContent = "Der er endnu ikke oprettet nogen rum.";
+            return;
+        }
+
+        rooms.forEach(room => {
+            const roomCard = document.createElement("section");
+            roomCard.className = "room-card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = room.name;
+
+            roomCard.appendChild(heading);
+
+            const temperature = document.createElement("p");
+            temperature.className = "room-temperature";
+
+            temperature.textContent = room.thermometer
+                ? `${temperatureFormat.format(room.thermometer.currentTemp)} °C`
+                : "Intet termometer tilknyttet";
+
+            roomCard.appendChild(temperature);
+
+            const heaterStatus = document.createElement("p");
+            heaterStatus.className = "device-status-item";
+
+
+            heaterStatus.textContent = room.heater
+                ? `Varme: ${room.heater.heaterStatus ? "Tændt" : "Slukket"}`
+                : "Intet varmeelement tilknyttet";
+
+            
+
+            const windowStatus = document.createElement("p");
+            windowStatus.className = "device-status-item";
+
+            windowStatus.textContent = room.window
+                ? `Vindue: ${room.window.windowStatus ? "Åbent" : "Lukket"}`
+                : "Intet vindue tilknyttet";
+
+            const statusGrid = document.createElement("div");
+            statusGrid.className = "device-status-grid";
+
+            statusGrid.appendChild(heaterStatus);
+            statusGrid.appendChild(windowStatus);
+
+            roomCard.appendChild(statusGrid);
+
+            container.appendChild(roomCard);
+        }); 
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("roomsContainer").textContent =
+            "Rummene kunne ikke hentes.";
+    } 
+}
+
+let temperatureChart;
+
+if (chartCanvas && typeof Chart !== "undefined") {
+    temperatureChart = new Chart(chartCanvas, {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Indendørs temperatur (°C)",
+                data: [],
+                borderColor: "red",
+                backgroundColor: "rgba(255, 0, 0, 0.1)",
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+async function loadReadings() {
+    if (thermometerId == null) return;
+
+    const co2Reading = document.getElementById("co2Reading");
+    const co2Status = document.getElementById("co2Status");
+    const highThresholdPpm = 1000;
+
+    try {
+        const response = await fetch(
+            `/api/thermometers/${thermometerId}/readings`
+        );
+
+        if (!response.ok) {
+            throw new Error(`Readings request failed: ${response.status}`);
+        }
+
+        const readings = await response.json();
+
+        if (readings.length === 0) {
+            co2Reading.textContent = "No readings yet.";
+            co2Status.textContent = "";
+            return;
+        }
+
+        const latest = readings[readings.length - 1];
+
+        if (latest.co2Ppm == null) {
+            co2Reading.textContent = "No CO₂ value in the latest reading.";
+            co2Status.textContent = "";
+            co2Status.classList.remove("co2-status-high", "co2-status-normal");
+        } else {
+            const isHigh = latest.co2Ppm > highThresholdPpm;
+
+            co2Reading.textContent =
+                `${temperatureFormat.format(latest.co2Ppm)} ppm`;
+            co2Status.textContent = isHigh
+                ? `Too high (above ${highThresholdPpm} ppm)`
+                : "Within normal range";
+
+            co2Status.classList.toggle("co2-status-high", isHigh);
+            co2Status.classList.toggle("co2-status-normal", !isHigh);
+        }
+
+        if (temperatureChart) {
+            temperatureChart.data.labels = readings.map(
+                reading => new Date(reading.timestamp).toLocaleString("da-DK")
+            );
+            temperatureChart.data.datasets[0].data = readings.map(
+                reading => reading.temperature
+            );
+            temperatureChart.update();
+        }
+    } catch (error) {
+        console.error("Could not load readings.", error);
+        co2Reading.textContent = "CO₂ reading unavailable.";
+        co2Status.textContent = "";
+    }
+}
+// Weather display
+async function loadCurrentWeather() {
+    try {
+        const latitude = 55.6411;   // Roskilde
+        const longitude = 12.0795;  // Roskilde
+
+        const response = await fetch(`/api/weather/current?latitude=${latitude}&longitude=${longitude}`);
+
+        if (!response.ok) return;
+
+        const weather = await response.json();
+
+        const weatherContainer = document.getElementById('weatherContainer');
+        if (weatherContainer) {
+            weatherContainer.innerHTML = `
+                <section class="weather-widget">
+                    <h2>Vejr i Roskilde: ${weather.description}</h2>
+                    <div class="weather-display">
+                        <img src="${weather.iconUrl}" alt="${weather.description}" />
+                        <div class="weather-details">
+                            <p class="temperature">${weather.temperature}°C</p>
+                            <p class="humidity">Fugtighed: ${weather.humidity}%</p>
+                            <p class="wind">Vindstyrke: ${weather.windSpeed} m/s</p>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+    } catch (error) {
+        console.error('Could not load weather:', error);
+    }
+}
+
+// Load weekly weather and add to chart
+async function loadWeeklyWeather() {
+    if (!temperatureChart) return;
+
+    try {
+        const latitude = 55.6411;   // Roskilde
+        const longitude = 12.0795;  // Roskilde
+
+        const response = await fetch(`/api/weather/weekly?latitude=${latitude}&longitude=${longitude}`);
+
+        if (!response.ok) return;
+
+        const weeklyData = await response.json();
+
+        if (weeklyData.dailyForecasts && weeklyData.dailyForecasts.length > 0) {
+            const weatherLabels = weeklyData.dailyForecasts.map(f =>
+                new Date(f.date).toLocaleDateString('da-DK')
+            );
+            const weatherTemps = weeklyData.dailyForecasts.map(f => f.temperature);
+
+            temperatureChart.data.datasets.push({
+                label: 'Vejrtemperatur Roskilde (°C)',
+                data: weatherTemps,
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                tension: 0.3,
+                fill: false
+            });
+
+            temperatureChart.update();
+        }
+    } catch (error) {
+        console.error('Could not load weekly weather:', error);
+    }
+}
+
+// Call when page loads
+loadCurrentWeather();
+loadWeeklyWeather().then(() => loadReadings());
+
+loadThermometer().then(loadReadings);
+setInterval(loadReadings, 5000);
+
+loadRooms();
+setInterval(loadRooms, 5000);

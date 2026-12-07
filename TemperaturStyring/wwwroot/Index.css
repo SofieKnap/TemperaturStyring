@@ -225,7 +225,7 @@ input {
 }
 
 /* US05 - Device status */
-#deviceStatus {
+.room-card {
     margin-bottom: 1.5rem;
     padding: clamp(1rem, 4vw, 1.5rem);
     border: 1px solid #263b58;
@@ -234,10 +234,21 @@ input {
     color: #fff;
 }
 
-    #deviceStatus h2 {
-        margin: 0 0 1rem;
-        font-size: 1.25rem;
-    }
+.room-card h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+}
+
+.room-temperature {
+    margin: 0 0 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+#roomsContainer {
+    display: grid;
+    gap: 1rem;
+}
 
 .device-status-grid {
     display: grid;
@@ -266,23 +277,24 @@ input {
 
 .device-status-footer {
     margin: 1rem 0 0;
-    color: #d4e1ef;
+    color: #526174;
     font-size: 0.75rem;
 }
+
 /* Dashboard layout */
 .dashboard-page {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
     justify-content: center;
     align-items: start;
+    align-content: start;
     gap: 2rem;
 }
-
     .dashboard-page .card {
         width: 100%;
     }
 
-#deviceStatus {
+.room-card {
     width: 100%;
     margin-bottom: 0;
 }
@@ -310,6 +322,46 @@ input {
     body {
         grid-template-columns: minmax(0, 400px);
     }
-} 
+}
+#weatherContainer {
+    grid-column: 1 / -1;
+    width: 100%;
+}
 
+.weather-widget {
+    margin: 0;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #263b58;
+    border-radius: 14px;
+    background: linear-gradient(155deg, #223d5e, #152840 65%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
 
+    .weather-widget h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+.weather-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+    .weather-display img {
+        width: 80px;
+        height: 80px;
+    }
+
+.weather-details p {
+    margin: 0.4rem 0;
+    color: #d4e1ef;
+}
+
+.weather-widget .temperature {
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+}
