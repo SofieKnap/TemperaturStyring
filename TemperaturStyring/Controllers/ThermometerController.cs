@@ -16,6 +16,46 @@ public class ThermometerController : ControllerBase
         this.context = context;
     }
 
+    private async Task SynchronizeDevices(Thermometer thermometer)
+    {
+        if (thermometer.RoomId == null)
+        {
+            return;
+        }
+
+        var heater = await context.Heaters
+            .FirstOrDefaultAsync(h => h.RoomId == thermometer.RoomId);
+
+        var window = await context.Windows
+            .FirstOrDefaultAsync(w => w.RoomId == thermometer.RoomId);
+
+        if (window != null)
+        {
+            if (thermometer.WindowOpen)
+            {
+                window.OpenWindow();
+            }
+            else
+            {
+                window.CloseWindow();
+            }
+        }
+
+        if (heater != null)
+        {
+            heater.CurrentTemp = thermometer.CurrentTemp;
+
+            if (thermometer.HeaterOn)
+            {
+                heater.TurnOnHeater();
+            }
+            else
+            {
+                heater.TurnOffHeater();
+            }
+        }
+    }
+
 
     // GET: api/Thermometer
     [HttpGet]
@@ -125,9 +165,11 @@ public class ThermometerController : ControllerBase
         }
 
         thermometer.CurrentTemp = updatedThermometer.CurrentTemp;
+
+        await SynchronizeDevices(thermometer);
         await context.SaveChangesAsync();
 
-        return NoContent();
+        return NoContent(); 
     }
 
     [HttpPut("{id:int}/limits")]
@@ -157,9 +199,10 @@ public class ThermometerController : ControllerBase
             return BadRequest(exception.Message);
         }
 
+        await SynchronizeDevices(thermometer);
         await context.SaveChangesAsync();
 
-        return Ok(thermometer);
+        return Ok(thermometer); 
     }
 
 
@@ -183,6 +226,8 @@ public class ThermometerController : ControllerBase
         }
 
         thermometer.ReportedWindowOpen = isOpen;
+
+        await SynchronizeDevices(thermometer);
         await context.SaveChangesAsync();
 
         return Ok(thermometer);

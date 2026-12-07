@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TemperaturStyring.Models;
+using TemperaturStyring.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +10,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ThermometerDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("ThermometerDb")));
+        builder.Configuration.GetConnectionString("lbstokholm_dk_db_skole")));
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -32,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
 builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
 builder.Services.AddScoped<RoomRepositoryDatabaseEF>();
+builder.Services.AddHttpClient<IWeatherService, WeatherService>();
 
 var app = builder.Build();
 
