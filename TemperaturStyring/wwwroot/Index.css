@@ -494,3 +494,69 @@ input {
     margin: 0.3rem 0;
     font-size: 0.85rem;
 }
+
+/* Dark theme overrides */
+:root {
+    color-scheme: dark;
+}
+
+body {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+.card,
+.chart-container {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: #e5e7eb;
+}
+
+input,
+textarea,
+select {
+    background: #111827;
+    color: #f9fafb;
+    border-color: #4b5563;
+}
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: 2px solid #80cbc4;
+        outline-offset: 1px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+
+.notification-box {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+.notification-room h3 {
+    color: #d1d5db;
+}
+
+.notification-item,
+.notification-empty {
+    background: #273449;
+    color: #e5e7eb;
+}
+
+    .notification-item time,
+    .notification-empty {
+        color: #b6c2d2;
+    }
+
+.device-status-footer {
+    color: #b6c2d2;
+}
+
+a {
+    color: #80cbc4;
+}

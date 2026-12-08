@@ -318,7 +318,7 @@ if (chartCanvas && typeof Chart !== "undefined") {
             datasets: [{
                 label: "Indendørs temperatur (°C)",
                 data: [],
-                borderColor: "red",
+                borderColor: "#60A5FA",
                 backgroundColor: "rgba(255, 0, 0, 0.1)",
                 tension: 0.3
             }]
