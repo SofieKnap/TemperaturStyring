@@ -263,6 +263,31 @@ namespace TemperaturStyring.Migrations
                     b.ToTable("Rooms");
                 });
 
+            modelBuilder.Entity("TemperaturStyring.Models.TemperatureReading", b =>
+                {
+                    b.Property<int>("TemperatureReadingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TemperatureReadingId"));
+
+                    b.Property<double?>("Co2Ppm")
+                        .HasColumnType("float");
+
+                    b.Property<double>("CurrentTemp")
+                        .HasColumnType("float");
+
+                    b.Property<int>("ThermometerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("TemperatureReadingId");
+
+                    b.ToTable("TemperatureReadings");
+                });
+
             modelBuilder.Entity("TemperaturStyring.Models.Thermometer", b =>
                 {
                     b.Property<int>("ThermometerId")

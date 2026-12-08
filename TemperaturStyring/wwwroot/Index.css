@@ -32,6 +32,24 @@ form {
     gap: 0.6rem;
 }
 
+.temperature-limits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+    .temperature-limits label {
+        display: block;
+        font-size: 0.85rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .temperature-limits input {
+        width: 100%;
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    } 
+
 input {
     padding: 0.7rem;
     border: 1px solid #bbb;
@@ -67,6 +85,86 @@ input {
     padding: 1rem;
     box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
 }
+
+/* Notification layout */
+.notification-box {
+    padding: 1rem;
+    border: 1px solid #d5dce5;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.notification-box h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+}
+
+#notificationRooms {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.notification-room h3 {
+    margin: 0 0 0.5rem;
+    color: #263b58;
+    font-size: 0.95rem;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item,
+.notification-empty {
+    padding: 0.7rem 0.8rem;
+    border-radius: 7px;
+    background: #e9f1fb;
+    color: #263b58;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.notification-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.notification-item time {
+    color: #52657b;
+    font-size: 0.8rem;
+}
+
+.notification-empty {
+    color: #52657b;
+    font-style: italic;
+}
+
+.notification-page > h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.notification-box {
+    padding: 0.75rem;
+}
+
+    .notification-box h2 {
+        margin: 0 0 0.5rem;
+        font-size: 0.9rem;
+    }
+
+.notification-empty {
+    margin: 0;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+} 
 
 .us04-heating-panel {
     margin-bottom: 1.5rem;
@@ -107,12 +205,12 @@ input {
     margin: 0.25rem 0 0;
 }
 
-.us04-heating-panel .heating-readings dd {
-    font-size: clamp(1.15rem, 5.5vw, 2rem);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
+    .us04-heating-panel .heating-readings dd {
+        font-size: 1.4rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    } 
 
 .us04-heating-panel .heating-status dd {
     display: inline-block;
@@ -179,9 +277,58 @@ input {
 }
 
 .room-temperature {
-    margin: 0 0 1rem;
-    font-size: 2rem;
+    margin: 0;
+    font-size: 1.4rem;
     font-weight: 700;
+}
+
+.room-temperature-missing {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #d4e1ef;
+    line-height: 1.4;
+} 
+
+#roomsContainer .room-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+    #roomsContainer .room-card h2 {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+#roomsContainer .device-status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    font-size: 0.85rem;
+    border: none;
+    background: transparent;
+    color: #d4e1ef;
+}
+
+.status-on {
+    color: #86efac;
+    font-weight: 600;
+}
+
+.status-open {
+    color: #fcd34d;
+    font-weight: 600;
+}
+
+.status-neutral {
+    color: #d4e1ef;
+    font-weight: 600;
 }
 
 #roomsContainer {
@@ -195,12 +342,23 @@ input {
     gap: 0.75rem;
 }
 
-.device-status-item {
-    padding: 0.75rem;
-    border: 1px solid #49617c;
-    border-radius: 8px;
-    background: #172c45;
+#roomsContainer .device-status-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8rem;
+    border: none;
+    background: transparent;
+    color: #d4e1ef;
 }
+
+    #roomsContainer .device-status-item span:last-child {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
 
 .device-status-label {
     color: #d4e1ef;
@@ -223,14 +381,23 @@ input {
 /* Dashboard layout */
 .dashboard-page {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 400px));
+    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr);
     justify-content: center;
-    align-items: start;
+    align-items: stretch;
     align-content: start;
-    gap: 2rem;
+    gap: 1rem;
 }
-    .dashboard-page .card {
-        width: 100%;
+
+.dashboard-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 2rem;
+}
+
+    .dashboard-sidebar .card-title {
+        margin-bottom: calc(0.67em - 1rem);
     }
 
 .room-card {
@@ -261,4 +428,135 @@ input {
     body {
         grid-template-columns: minmax(0, 400px);
     }
-} 
+}
+#weatherContainer {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.weather-widget {
+    margin: 0;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #263b58;
+    border-radius: 14px;
+    background: linear-gradient(155deg, #223d5e, #152840 65%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+    .weather-widget h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+.weather-display {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+    .weather-display img {
+        width: 45px;
+        height: 45px;
+    }
+
+.weather-details p {
+    margin: 0.2rem 0;
+    color: #d4e1ef;
+    font-size: 0.8rem;
+}
+
+.weather-widget .temperature {
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.dashboard-sidebar .weather-widget,
+.dashboard-sidebar .co2-card {
+    padding: 0.75rem;
+    box-shadow: none;
+}
+
+    .dashboard-sidebar .weather-widget h2,
+    .dashboard-sidebar .co2-card h2 {
+        font-size: 1rem;
+        margin: 0 0 0.5rem;
+    }
+
+.dashboard-sidebar .weather-display {
+    gap: 0.5rem;
+    margin-top: 0;
+}
+
+.dashboard-sidebar .co2-card p {
+    margin: 0.3rem 0;
+    font-size: 0.85rem;
+}
+
+/* Dark theme overrides */
+:root {
+    color-scheme: dark;
+}
+
+body {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+.card,
+.chart-container {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: #e5e7eb;
+}
+
+input,
+textarea,
+select {
+    background: #111827;
+    color: #f9fafb;
+    border-color: #4b5563;
+}
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: 2px solid #80cbc4;
+        outline-offset: 1px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+
+.notification-box {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+.notification-room h3 {
+    color: #d1d5db;
+}
+
+.notification-item,
+.notification-empty {
+    background: #273449;
+    color: #e5e7eb;
+}
+
+    .notification-item time,
+    .notification-empty {
+        color: #b6c2d2;
+    }
+
+.device-status-footer {
+    color: #b6c2d2;
+}
+
+a {
+    color: #80cbc4;
+}

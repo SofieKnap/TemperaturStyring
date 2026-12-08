@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TemperaturStyring.Models;
+using TemperaturStyring.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
 builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
 builder.Services.AddScoped<RoomRepositoryDatabaseEF>();
+builder.Services.AddHttpClient<IWeatherService, WeatherService>();
 
 var app = builder.Build();
 
