@@ -560,3 +560,23 @@ select {
 a {
     color: #80cbc4;
 }
+
+.room-header {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.delete-room-button {
+    background: transparent;
+    border: none;
+    color: #fca5a5;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+    .delete-room-button:hover {
+        color: #ef4444;
+    }

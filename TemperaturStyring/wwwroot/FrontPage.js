@@ -256,7 +256,48 @@ async function loadRooms() {
             const heading = document.createElement("h2");
             heading.textContent = room.name;
 
-            roomCard.appendChild(heading);
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-room-button";
+            deleteButton.type = "button";
+            deleteButton.textContent = "🗑";
+            deleteButton.title = "Slet rum";
+            deleteButton.setAttribute("aria-label", `Slet ${room.name}`);
+
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm(`Er du sikker på, at du vil slette ${room.name}?`)) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/room/${room.roomId}`, {
+                        method: "DELETE"
+                    });
+
+                    if (response.status === 409) {
+                        alert("Rummet kan ikke slettes, da det har tilknyttede enheder.");
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        alert("Rummet kunne ikke slettes.");
+                        return;
+                    }
+
+                    await loadRooms();
+
+                } catch (error) {
+                    console.error(error);
+                    alert("Der opstod en fejl.");
+                }
+            });
+
+            const roomHeader = document.createElement("div");
+            roomHeader.className = "room-header";
+
+            roomHeader.appendChild(heading);
+            roomHeader.appendChild(deleteButton);
+
+            roomCard.appendChild(roomHeader);
 
             const temperature = document.createElement("p");
             temperature.className = room.thermometer
@@ -465,3 +506,32 @@ setInterval(loadReadings, 5000);
 
 loadRooms();
 setInterval(loadRooms, 5000);
+
+document.getElementById("addRoomButton")?.addEventListener("click", async () => {
+    const name = prompt("Indtast rummets navn:");
+
+    if (!name || !name.trim()) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/room", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name: name.trim() })
+        });
+
+        if (!response.ok) {
+            alert("Rummet kunne ikke oprettes.");
+            return;
+        }
+
+        await loadRooms();
+
+    } catch (error) {
+        console.error(error);
+        alert("Der opstod en fejl.");
+    }
+});
