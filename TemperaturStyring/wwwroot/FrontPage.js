@@ -259,7 +259,9 @@ async function loadRooms() {
             roomCard.appendChild(heading);
 
             const temperature = document.createElement("p");
-            temperature.className = "room-temperature";
+            temperature.className = room.thermometer
+                ? "room-temperature"
+                : "room-temperature-missing";
 
             temperature.textContent = room.thermometer
                 ? `${temperatureFormat.format(room.thermometer.currentTemp)} °C`
@@ -270,19 +272,22 @@ async function loadRooms() {
             const heaterStatus = document.createElement("p");
             heaterStatus.className = "device-status-item";
 
-
-            heaterStatus.textContent = room.heater
-                ? `Varme: ${room.heater.heaterStatus ? "Tændt" : "Slukket"}`
+            heaterStatus.innerHTML = room.heater
+                ? `<span>Varme</span>
+       <span class="${room.heater.heaterStatus ? "status-on" : "status-neutral"}">
+           ${room.heater.heaterStatus ? "Tændt" : "Slukket"}
+       </span>`
                 : "Intet varmeelement tilknyttet";
-
-            
 
             const windowStatus = document.createElement("p");
             windowStatus.className = "device-status-item";
 
-            windowStatus.textContent = room.window
-                ? `Vindue: ${room.window.windowStatus ? "Åbent" : "Lukket"}`
-                : "Intet vindue tilknyttet";
+            windowStatus.innerHTML = room.window
+                ? `<span>Vindue</span>
+       <span class="${room.window.windowStatus ? "status-open" : "status-neutral"}">
+           ${room.window.windowStatus ? "Åbent" : "Lukket"}
+       </span>`
+                : "Intet vindue tilknyttet"; 
 
             const statusGrid = document.createElement("div");
             statusGrid.className = "device-status-grid";

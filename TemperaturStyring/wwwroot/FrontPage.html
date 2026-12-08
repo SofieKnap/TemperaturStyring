@@ -15,18 +15,26 @@
         <p id="regulation"></p>
 
         <form id="limitsForm" hidden style="display: none">
-            <label for="minTemp">Nedre temperaturgrænse (°C)</label>
-            <input id="minTemp" type="number" min="10" max="30"
-                   step="any" required />
 
-            <label for="maxTemp">Øvre temperaturgrænse (°C)</label>
-            <input id="maxTemp" type="number" min="10" max="30"
-                   step="any" required />
+            <div class="temperature-limits">
+                <div>
+                    <label for="minTemp">Nedre grænse (°C)</label>
+                    <input id="minTemp" type="number" min="10" max="30"
+                           step="any" required />
+                </div>
+
+                <div>
+                    <label for="maxTemp">Øvre grænse (°C)</label>
+                    <input id="maxTemp" type="number" min="10" max="30"
+                           step="any" required />
+                </div>
+            </div>
 
             <button id="saveButton" type="submit" class="button">
                 Gem temperaturgrænser
             </button>
-        </form>
+
+        </form> 
 
         <p id="message" role="status"></p>
     </main>
@@ -43,33 +51,43 @@
         </p>
     </div>
 
-    <div class="notification-page">
-        <main class="card">
-            <h1 class="card-title">Notification</h1>
+    <aside class="card dashboard-sidebar">
 
+        <h1 class="card-title">Information</h1>
+
+        <div class="notification-page">
             <section class="notification-box" aria-labelledby="notification-heading">
-                <h2 id="notification-heading">Seneste handlinger</h2>
+                <h2 id="notification-heading">Notifikationer</h2>
                 <div id="notificationRooms">
                     <p class="notification-empty">Ingen vindueshandlinger endnu.</p>
                 </div>
             </section>
+        </div>
 
-        </main>
-    </div>
+        <div id="weatherContainer"></div>
+
+        <section class="room-card co2-card" aria-live="polite">
+            <h2>CO₂ level</h2>
+            <p id="co2Reading">Waiting for a reading…</p>
+            <p id="co2Status"></p>
+        </section>
+
+    </aside>
+
+    </aside>
 
     <div class="chart-container">
         <canvas id="myChart"></canvas>
     </div>
-    <div id="weatherContainer"></div>
-
-    <section class="room-card co2-card" aria-live="polite">
-        <h2>CO₂ level</h2>
-        <p id="co2Reading">Waiting for a reading…</p>
-        <p id="co2Status"></p>
-    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
     <script src="/FrontPage.js"></script>
+
+</body>
+</html>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
+<script src="/FrontPage.js"></script>
 
 </body>
 </html>
