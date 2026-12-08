@@ -36,4 +36,5 @@ public class ThermometerDbContext : IdentityDbContext<ApplicationUser>
             .HasForeignKey<Window>(w => w.RoomId);
     }
 
+    public DbSet<TemperatureReading> TemperatureReadings => Set<TemperatureReading>();
 }
