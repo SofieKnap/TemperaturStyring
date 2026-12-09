@@ -1,58 +1,79 @@
-using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
-using OpenQA.Selenium.Support.UI;
+﻿using TemperaturStyring.Models;
+using TemperaturStyring.Controllers;
+using Microsoft.AspNetCore.Mvc;
+using Xunit;
 
-namespace TemperaturStyring.Tests;
+namespace XUnitTest;
 
 public class NotificationTests
 {
     [Fact]
-    public void ClickingWindowButtonKeepsOnlyTheTwoNewestStueNotifications()
+    public void KeepsMaximumOfTwoNotificationsPerRoom()
     {
-        ChromeOptions options = new();
-        options.AddArgument("--headless=new");
-        options.AddArgument("--window-size=1280,800");
+        var history = new NotificationHistory();
 
-        using IWebDriver driver = new ChromeDriver(options);
-        WebDriverWait wait = new(driver, TimeSpan.FromSeconds(10));
+        history.Add(new Notification("Stue", "Vindu åbnet", DateTime.UtcNow.AddMinutes(-2)));
+        history.Add(new Notification("Stue", "Vindu lukket", DateTime.UtcNow.AddMinutes(-1)));
+        history.Add(new Notification("Stue", "Vindu åbnet", DateTime.UtcNow));
 
-        driver.Navigate().GoToUrl("http://localhost:5295/FrontPage.html");
-
-        ClickWindowButton(driver, wait);
-        ClickWindowButton(driver, wait);
-        ClickWindowButton(driver, wait);
-
-        IReadOnlyCollection<IWebElement> notifications = wait.Until(currentDriver =>
-        {
-            IReadOnlyCollection<IWebElement> items = currentDriver.FindElements(
-                By.XPath(
-                    "//section[contains(@class, 'notification-room') "
-                    + "and .//h3[normalize-space()='Stue']]"
-                    + "//li[contains(@class, 'notification-item')]"));
-
-            return items.Count == 2 ? items : null;
-        });
-
-        Assert.Equal(2, notifications.Count);
-        Assert.Contains("Vinduet blev åbnet.", notifications.First().Text);
-        Assert.Contains("Vinduet blev lukket.", notifications.ElementAt(1).Text);
+        Assert.Equal(2, history.GetForRoom("Stue").Count);
     }
 
-    private static void ClickWindowButton(
-        IWebDriver driver,
-        WebDriverWait wait)
+    [Fact]
+    public void KeepsSeparateMaximumOfTwoNotificationsForEachRoom()
     {
-        IWebElement button = wait.Until(currentDriver =>
-        {
-            IWebElement? element = currentDriver
-                .FindElements(By.Id("us04-simulate-window"))
-                .FirstOrDefault();
+        var history = new NotificationHistory();
 
-            return element is { Displayed: true, Enabled: true }
-                ? element
-                : null;
+        history.Add(new Notification("Stue", "Vindu åbnet", DateTime.UtcNow.AddMinutes(-2)));
+        history.Add(new Notification("Stue", "Vindu lukket", DateTime.UtcNow.AddMinutes(-1)));
+        history.Add(new Notification("Stue", "Vindu åbnet", DateTime.UtcNow));
+        history.Add(new Notification("Køkken", "Vindu åbnet", DateTime.UtcNow.AddMinutes(-1)));
+        history.Add(new Notification("Køkken", "Vindu lukket", DateTime.UtcNow));
+
+        Assert.Equal(2, history.GetForRoom("Stue").Count);
+        Assert.Equal(2, history.GetForRoom("Køkken").Count);
+    }
+
+    [Fact]
+    public void PreservesNotificationTimestamp()
+    {
+        var timestamp = new DateTime(2026, 1, 15, 12, 30, 45, DateTimeKind.Utc);
+        var notification = new Notification("Stue", "Vindu åbnet", timestamp);
+
+        Assert.Equal(timestamp, notification.Time);
+    }
+
+    [Fact]
+    public void NotificationControllerAddsNotificationToHistory()
+    {
+        var history = new NotificationHistory();
+        var controller = new NotificationController(history);
+
+        var result = controller.Add(new NotificationController.NotificationRequest
+        {
+            RoomName = "Stue",
+            Action = "åbnet"
         });
 
-        button.Click();
+        var response = Assert.IsType<OkObjectResult>(result.Result);
+        var notifications = Assert.IsAssignableFrom<IReadOnlyList<Notification>>(response.Value);
+
+        var notification = Assert.Single(notifications);
+        Assert.Equal("Stue", notification.RoomName);
+        Assert.Equal("åbnet", notification.Action);
+    }
+
+    [Fact]
+    public void NotificationControllerRejectsMissingRoomOrAction()
+    {
+        var controller = new NotificationController(new NotificationHistory());
+
+        var result = controller.Add(new NotificationController.NotificationRequest
+        {
+            RoomName = "Stue"
+        });
+
+        var response = Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Equal("Room name and action are required.", response.Value);
     }
 }

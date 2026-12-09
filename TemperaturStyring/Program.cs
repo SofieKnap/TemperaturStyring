@@ -34,6 +34,7 @@ builder.Services.AddScoped<HeaterRepositoryDatabaseEF>();
 builder.Services.AddScoped<WindowRepositoryDatabaseEF>();
 builder.Services.AddScoped<RoomRepositoryDatabaseEF>();
 builder.Services.AddHttpClient<IWeatherService, WeatherService>();
+builder.Services.AddSingleton<NotificationHistory>();
 
 var app = builder.Build();
 

@@ -57,40 +57,71 @@ const simulateWindow = heatingPanel.querySelector("#us04-simulate-window");
 let thermometerId;
 let windowIsOpen;
 
-function addWindowNotification(roomName, action, clickedAt) {
-    notificationRooms.querySelector(".notification-empty")?.remove();
+function renderNotifications(notifications) {
+    notificationRooms.innerHTML = "";
+    notificationRoomLists.clear();
 
-    let notificationList = notificationRoomLists.get(roomName);
-
-    if (!notificationList) {
-        const roomSection = document.createElement("section");
-        roomSection.className = "notification-room";
-
-        const roomHeading = document.createElement("h3");
-        roomHeading.textContent = roomName;
-
-        notificationList = document.createElement("ul");
-        notificationList.className = "notification-list";
-
-        roomSection.append(roomHeading, notificationList);
-        notificationRooms.append(roomSection);
-        notificationRoomLists.set(roomName, notificationList);
+    if (notifications.length === 0) {
+        notificationRooms.innerHTML = '<p class="notification-empty">Ingen vindueshandlinger endnu.</p>';
+        return;
     }
 
-    const notification = document.createElement("li");
-    notification.className = "notification-item";
-    notification.innerHTML = `
-        <time datetime="${clickedAt.toISOString()}">
-            ${notificationTimeFormat.format(clickedAt)}
-        </time>
-        <span>Vinduet blev ${action}.</span>
-    `;
+    for (const notification of notifications) {
+        let notificationList = notificationRoomLists.get(notification.roomName);
 
-    notificationList.prepend(notification);
+        if (!notificationList) {
+            const roomSection = document.createElement("section");
+            roomSection.className = "notification-room";
 
-    while (notificationList.children.length > 2) {
-        notificationList.lastElementChild.remove();
+            const roomHeading = document.createElement("h3");
+            roomHeading.textContent = notification.roomName;
+
+            notificationList = document.createElement("ul");
+            notificationList.className = "notification-list";
+
+            roomSection.append(roomHeading, notificationList);
+            notificationRooms.append(roomSection);
+            notificationRoomLists.set(notification.roomName, notificationList);
+        }
+
+        const notificationTime = new Date(notification.time);
+        const notificationItem = document.createElement("li");
+        notificationItem.className = "notification-item";
+        notificationItem.innerHTML = `
+            <time datetime="${notificationTime.toISOString()}">
+                ${notificationTimeFormat.format(notificationTime)}
+            </time>
+            <span>Vinduet blev ${notification.action}.</span>
+        `;
+
+        notificationList.append(notificationItem);
     }
+}
+
+async function loadNotifications() {
+    try {
+        const response = await fetch("/api/Notification");
+
+        if (response.ok) {
+            renderNotifications(await response.json());
+        }
+    } catch (error) {
+        console.error("Could not load notifications:", error);
+    }
+}
+
+async function addWindowNotification(roomName, action) {
+    const response = await fetch("/api/Notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomName, action })
+    });
+
+    if (!response.ok) {
+        throw new Error("Notification could not be saved.");
+    }
+
+    renderNotifications(await response.json());
 }
 
 function showHeating(thermometer) {
@@ -219,7 +250,7 @@ simulateWindow.addEventListener("click", async () => {
         }
 
         showHeating(await response.json());
-        addWindowNotification("Stue", action, clickedAt);
+        await addWindowNotification("Stue", action);
         message.textContent = windowIsOpen ? "Vinduet er nu simuleret åbent." : "Vinduet er nu simuleret lukket.";
     } catch {
         message.textContent = "Vinduets status kunne ikke gemmes.";
@@ -456,6 +487,7 @@ loadCurrentWeather();
 loadWeeklyWeather().then(() => loadReadings());
 
 loadThermometer().then(loadReadings);
+loadNotifications();
 setInterval(loadReadings, 5000);
 
 loadRooms();
