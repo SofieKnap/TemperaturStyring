@@ -300,13 +300,11 @@ async function loadRooms() {
             roomCard.appendChild(roomHeader);
 
             const temperature = document.createElement("p");
-            temperature.className = room.thermometer
-                ? "room-temperature"
-                : "room-temperature-missing";
+            temperature.className = "room-temperature";
 
             temperature.textContent = room.thermometer
                 ? `${temperatureFormat.format(room.thermometer.currentTemp)} °C`
-                : "Intet termometer tilknyttet";
+                : "-"; 
 
             roomCard.appendChild(temperature);
 
@@ -318,7 +316,8 @@ async function loadRooms() {
        <span class="${room.heater.heaterStatus ? "status-on" : "status-neutral"}">
            ${room.heater.heaterStatus ? "Tændt" : "Slukket"}
        </span>`
-                : "Intet varmeelement tilknyttet";
+                : `<span>Varme</span>
+   <span class="status-neutral">-</span>`; 
 
             const windowStatus = document.createElement("p");
             windowStatus.className = "device-status-item";
@@ -328,7 +327,8 @@ async function loadRooms() {
        <span class="${room.window.windowStatus ? "status-open" : "status-neutral"}">
            ${room.window.windowStatus ? "Åbent" : "Lukket"}
        </span>`
-                : "Intet vindue tilknyttet"; 
+                : `<span>Vindue</span>
+   <span class="status-neutral">-</span>`;  
 
             const statusGrid = document.createElement("div");
             statusGrid.className = "device-status-grid";
@@ -505,7 +505,24 @@ loadThermometer().then(loadReadings);
 setInterval(loadReadings, 5000);
 
 loadRooms();
-setInterval(loadRooms, 5000);
+
+setInterval(async () => {
+    await loadRooms();
+
+    if (thermometerId == null) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/Thermometer/${thermometerId}`);
+
+        if (response.ok) {
+            showHeating(await response.json());
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}, 60000);
 
 document.getElementById("addRoomButton")?.addEventListener("click", async () => {
     const name = prompt("Indtast rummets navn:");
