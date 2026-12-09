@@ -115,6 +115,13 @@ select {
     cursor: pointer;
 }
 
+.notification-box h2 {
+    margin: 0 0 0.75rem;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
     .button:hover:not(:disabled) {
         background: #1d4ed8;
     }
