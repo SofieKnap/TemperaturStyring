@@ -7,23 +7,23 @@ namespace TemperaturStyring.Tests;
 
 public class UINotificationTests
 {
-    private const string BaseUrl = "https://localhost:7055";
+    private const string BaseUrl = "https://temperaturstyring20261125102741-fjg3bnh3erf0cxc0.germanywestcentral-01.azurewebsites.net";
+    private const string FrontPageUrl = $"{BaseUrl}/frontpage";
     private const string TestEmail = "test@example.com";
     private const string TestPassword = "Password123!";
 
     [Fact]
     public void ClickingWindowButtonKeepsOnlyTheTwoNewestStueNotifications()
     {
-        EdgeOptions options = new();
-        // Run Edge visibly so the page can be inspected while the test runs.
-        // options.AddArgument("--headless=new");
-        options.AddArgument("--start-maximized");
-        options.AddArgument("--window-size=1280,800");
-        options.AcceptInsecureCertificates = true;
+        EdgeOptions edgeOptions = new();
 
-        using IWebDriver driver = new ChromeDriver();
-        //using IWebDriver driver = new EdgeDriver(options);
-        WebDriverWait wait = new(driver, TimeSpan.FromSeconds(30));
+        //ChromeOptions chromeOptions = new();
+
+        using IWebDriver driver = new EdgeDriver(edgeOptions);
+        WebDriverWait wait = new(driver, TimeSpan.FromSeconds(20));
+
+        //using IWebDriver driver = new ChromeDriver(chromeOptions);
+        //WebDriverWait wait = new(driver, TimeSpan.FromSeconds(20));
 
         driver.Navigate().GoToUrl($"{BaseUrl}/Index.html");
 
@@ -31,15 +31,12 @@ public class UINotificationTests
         driver.FindElement(By.Id("password")).SendKeys(TestPassword);
         driver.FindElement(By.CssSelector("#loginForm button[type='submit']")).Click();
 
-        wait.Until(currentDriver =>
-            currentDriver.Url.Contains("FrontPage", StringComparison.OrdinalIgnoreCase));
+        wait.Until(currentDriver => currentDriver.Url.Contains("FrontPage", StringComparison.OrdinalIgnoreCase));
 
-        driver.Navigate().GoToUrl($"{BaseUrl}/frontpage");
+        driver.Navigate().GoToUrl(FrontPageUrl);
 
         IWebElement button = FindEnabledWindowButton(driver, wait);
-        bool closesFirst = button.Text.Contains(
-            "Simulér, at vinduet lukkes",
-            StringComparison.OrdinalIgnoreCase);
+        bool closesFirst = button.Text.Contains("Simulér, at vinduet lukkes", StringComparison.OrdinalIgnoreCase);
 
         string stateAfterFirstClick = closesFirst ? "åbnes" : "lukkes";
         string stateAfterSecondClick = closesFirst ? "lukkes" : "åbnes";
@@ -58,10 +55,7 @@ public class UINotificationTests
 
         Thread.Sleep(2000);
 
-        By notificationLocator = By.XPath(
-            "//section[contains(@class, 'notification-room') "
-            + "and .//h3[normalize-space()='Stue']]"
-            + "//li[contains(@class, 'notification-item')]");
+        By notificationLocator = By.XPath("//section[contains(@class, 'notification-room') " + "and .//h3[normalize-space()='Stue']]" + "//li[contains(@class, 'notification-item')]");
 
         IReadOnlyCollection<IWebElement> notifications = wait.Until(currentDriver =>
         {
@@ -72,14 +66,10 @@ public class UINotificationTests
 
         Assert.Equal(2, notifications.Count);
 
-        IWebElement roomHeading = driver.FindElement(
-            By.XPath(
-                "//section[contains(@class, 'notification-room') "
-                + "and .//h3[normalize-space()='Stue']]//h3"));
+        IWebElement roomHeading = driver.FindElement(By.XPath("//section[contains(@class, 'notification-room') " + "and .//h3[normalize-space()='Stue']]//h3"));
 
         Assert.Equal("Stue", roomHeading.Text);
-        ((IJavaScriptExecutor)driver).ExecuteScript(
-            "arguments[0].scrollIntoView({block: 'center'});", roomHeading);
+        ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", roomHeading);
 
         notifications = driver.FindElements(notificationLocator);
 
@@ -88,9 +78,7 @@ public class UINotificationTests
             IWebElement time = notification.FindElement(By.TagName("time"));
 
             Assert.False(string.IsNullOrWhiteSpace(time.Text));
-            Assert.True(DateTimeOffset.TryParse(
-                time.GetAttribute("datetime"),
-                out _));
+            Assert.True(DateTimeOffset.TryParse(time.GetAttribute("datetime"), out _));
         }
 
         string newestAction = closesFirst
@@ -104,18 +92,14 @@ public class UINotificationTests
         Assert.Contains(newestAction, notifications.First().Text);
         Assert.Contains(olderAction, notifications.ElementAt(1).Text);
 
-        Thread.Sleep(5000);
+        Thread.Sleep(3000);
     }
 
-    private static IWebElement FindEnabledWindowButton(
-        IWebDriver driver,
-        WebDriverWait wait)
+    private static IWebElement FindEnabledWindowButton(IWebDriver driver, WebDriverWait wait)
     {
         return wait.Until(currentDriver =>
         {
-            IWebElement? element = currentDriver
-                .FindElements(By.Id("us04-simulate-window"))
-                .FirstOrDefault();
+            IWebElement? element = currentDriver.FindElements(By.Id("us04-simulate-window")).FirstOrDefault();
 
             return element is { Displayed: true, Enabled: true }
                 ? element
